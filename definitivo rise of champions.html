@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rise of Champions - Custom Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .hidden { display: none; }
+        body { background-color: #0f172a; color: white; }
+        .tab-active { background-color: #eab308 !important; color: #000 !important; }
+        .gallery-img { aspect-ratio: 16/9; object-fit: cover; border-radius: 0.75rem; }
+    </style>
+</head>
+<body class="font-sans">
+
+    <header class="p-6 bg-slate-900 shadow-2xl flex justify-between items-center border-b-2 border-yellow-500">
+        <h1 class="text-3xl font-black tracking-tighter uppercase italic text-yellow-400">Rise of Champions 🏆</h1>
+        <button id="logoutBtn" class="hidden bg-red-600 px-4 py-2 rounded font-bold uppercase text-xs hover:bg-red-700">Logout</button>
+    </header>
+
+    <main class="container mx-auto p-4 max-w-6xl">
+
+        <section id="authSection" class="mt-10 max-w-md mx-auto bg-slate-800 p-8 rounded-2xl shadow-2xl border border-slate-700">
+            <h2 class="text-2xl mb-6 text-center font-bold uppercase tracking-widest">Accesso Torneo</h2>
+            <div class="space-y-4">
+                <select id="roleSelect" class="w-full p-3 rounded bg-slate-900 border border-slate-600 outline-none">
+                    <option value="partecipante">Giocatore (Partecipante)</option>
+                    <option value="organizzatore">Staff (Organizzatore)</option>
+                </select>
+                <input type="text" id="usernameInput" placeholder="Username" class="w-full p-3 rounded bg-slate-900 border border-slate-600 outline-none">
+                <input type="password" id="passwordInput" placeholder="Password" class="w-full p-3 rounded bg-slate-900 border border-slate-600 outline-none">
+                <div class="flex gap-4 pt-2">
+                    <button onclick="handleAuth('login')" class="flex-1 bg-yellow-500 text-black font-black py-3 rounded uppercase hover:bg-yellow-400">Entra</button>
+                    <button onclick="handleAuth('register')" class="flex-1 bg-slate-700 font-bold py-3 rounded border border-slate-500 uppercase">Unisciti</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="orgDashboard" class="hidden mt-6 space-y-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                
+                <div class="bg-slate-800 p-6 rounded-xl border-t-4 border-orange-500 shadow-lg">
+                    <h3 class="font-black mb-4 uppercase text-orange-400"><i class="fas fa-shield-alt mr-2"></i>Gestione Squadre</h3>
+                    <div class="flex gap-2 mb-4">
+                        <input type="text" id="newTeamName" placeholder="Nome Squadra..." class="flex-1 p-2 rounded bg-slate-900 border border-slate-700 text-xs">
+                        <button onclick="addTeam()" class="bg-orange-600 px-4 py-2 rounded font-bold text-xs uppercase">Aggiungi</button>
+                    </div>
+                    <div id="teamsList" class="flex flex-wrap gap-2"></div>
+                </div>
+
+                <div class="bg-slate-800 p-6 rounded-xl border-t-4 border-yellow-500 shadow-lg">
+                    <h3 class="font-black mb-4 uppercase text-yellow-400"><i class="fas fa-user-edit mr-2"></i>Gestione Player</h3>
+                    <select id="playerSelect" class="w-full p-2 mb-4 rounded bg-slate-900 border border-slate-700 text-sm"></select>
+                    <div class="flex gap-4 mb-4">
+                        <div class="flex-1 bg-slate-900 p-2 rounded flex justify-between items-center">
+                            <span class="text-[10px] font-bold opacity-50 uppercase">Goal</span>
+                            <div class="flex gap-1">
+                                <button onclick="updateStat('goals', -1)" class="bg-red-900/30 text-red-400 px-2 rounded">-</button>
+                                <button onclick="updateStat('goals', 1)" class="bg-green-900/30 text-green-400 px-2 rounded">+</button>
+                            </div>
+                        </div>
+                        <div class="flex-1 bg-slate-900 p-2 rounded flex justify-between items-center">
+                            <span class="text-[10px] font-bold opacity-50 uppercase">Assist</span>
+                            <div class="flex gap-1">
+                                <button onclick="updateStat('assists', -1)" class="bg-red-900/30 text-red-400 px-2 rounded">-</button>
+                                <button onclick="updateStat('assists', 1)" class="bg-green-900/30 text-green-400 px-2 rounded">+</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <select id="teamAssign" class="flex-1 p-2 rounded bg-slate-900 border border-slate-700 text-xs"></select>
+                        <button onclick="assignTeam()" class="bg-yellow-600 px-4 py-2 rounded text-[10px] font-bold uppercase">Assegna Team</button>
+                    </div>
+                </div>
+
+                <div class="bg-slate-800 p-6 rounded-xl border-t-4 border-green-500 shadow-lg">
+                    <h3 class="font-black mb-4 uppercase text-green-400"><i class="fas fa-trophy mr-2"></i>Chiudi Match</h3>
+                    <div class="space-y-3">
+                        <select id="matchToUpdate" class="w-full p-2 rounded bg-slate-900 border border-slate-700 text-xs"></select>
+                        <div class="flex gap-2">
+                            <input type="number" id="score1" placeholder="Gol T1" class="w-1/2 p-2 rounded bg-slate-900 border border-slate-700 text-center font-bold">
+                            <input type="number" id="score2" placeholder="Gol T2" class="w-1/2 p-2 rounded bg-slate-900 border border-slate-700 text-center font-bold">
+                        </div>
+                        <select id="mvpSelect" class="w-full p-2 rounded bg-slate-900 border border-slate-700 text-xs"></select>
+                        <button onclick="setResult()" class="w-full bg-green-600 py-2 rounded font-black uppercase text-xs">Salva Risultato</button>
+                    </div>
+                </div>
+
+                <div class="bg-slate-800 p-6 rounded-xl border-t-4 border-blue-500 shadow-lg">
+                    <h3 class="font-black mb-4 uppercase text-blue-400">Nuovo Match</h3>
+                    <div class="grid grid-cols-2 gap-2 mb-2">
+                        <select id="t1Add" class="p-2 rounded bg-slate-900 border border-slate-700 text-xs"></select>
+                        <select id="t2Add" class="p-2 rounded bg-slate-900 border border-slate-700 text-xs"></select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 mb-4">
+                        <input type="date" id="matchDate" class="p-2 rounded bg-slate-900 border border-slate-700 text-xs">
+                        <input type="time" id="matchTime" class="p-2 rounded bg-slate-900 border border-slate-700 text-xs">
+                    </div>
+                    <button onclick="saveMatch()" class="w-full bg-blue-600 py-2 rounded font-bold uppercase text-xs">Crea Partita</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="userDashboard" class="hidden mt-6 space-y-6">
+            <div id="userHeader" class="bg-slate-800 p-6 rounded-2xl border-l-8 border-yellow-500 shadow-xl flex justify-between items-center">
+                <div>
+                    <h2 id="welcomeUser" class="text-3xl font-black uppercase italic"></h2>
+                    <p id="userTeamInfo" class="text-[10px] font-bold opacity-60"></p>
+                </div>
+                <a href="https://maps.google.com" target="_blank" class="bg-green-600 p-3 rounded-full"><i class="fas fa-location-arrow"></i></a>
+            </div>
+
+            <div class="flex bg-slate-800 p-1 rounded-xl overflow-x-auto gap-1">
+                <button onclick="showUserTab('matches')" class="flex-1 py-3 px-4 rounded-lg font-black uppercase text-[10px]" id="tabMatches">Partite</button>
+                <button onclick="showUserTab('teamRank')" class="flex-1 py-3 px-4 rounded-lg font-black uppercase text-[10px]" id="tabTeamRank">Classifica</button>
+                <button onclick="showUserTab('playerRank')" class="flex-1 py-3 px-4 rounded-lg font-black uppercase text-[10px]" id="tabPlayerRank">Marcatori</button>
+            </div>
+
+            <div id="userContent" class="space-y-4 pb-20"></div>
+        </section>
+    </main>
+
+    <script>
+        let users = JSON.parse(localStorage.getItem('roc_users')) || [];
+        let matches = JSON.parse(localStorage.getItem('roc_matches')) || [];
+        let teams = JSON.parse(localStorage.getItem('roc_teams')) || [];
+        let currentUser = null;
+
+        function handleAuth(type) {
+            const role = document.getElementById('roleSelect').value;
+            const user = document.getElementById('usernameInput').value;
+            const pass = document.getElementById('passwordInput').value;
+            if(!user || !pass) return alert("Inserisci dati!");
+
+            if(type === 'register') {
+                if(users.find(u => u.username === user)) return alert("Username occupato!");
+                users.push({username: user, password: pass, role: role, team: 'Svincolato', goals: 0, assists: 0, mvps: 0});
+                saveData(); alert("Registrato!");
+            } else {
+                const found = users.find(u => u.username === user && u.password === pass && u.role === role);
+                if(found) { currentUser = found; initDashboard(); } else alert("Errore login!");
+            }
+        }
+
+        function initDashboard() {
+            document.getElementById('authSection').classList.add('hidden');
+            document.getElementById('logoutBtn').classList.remove('hidden');
+            if(currentUser.role === 'organizzatore') {
+                document.getElementById('orgDashboard').classList.remove('hidden');
+                refreshOrg();
+            } else {
+                document.getElementById('userDashboard').classList.remove('hidden');
+                document.getElementById('welcomeUser').innerText = currentUser.username;
+                document.getElementById('userTeamInfo').innerText = "SQUADRA: " + currentUser.team;
+                showUserTab('matches');
+            }
+        }
+
+        // LOGICA SQUADRE
+        function addTeam() {
+            const name = document.getElementById('newTeamName').value.trim();
+            if(!name) return;
+            if(teams.includes(name)) return alert("Squadra già esistente!");
+            teams.push(name);
+            document.getElementById('newTeamName').value = "";
+            saveData(); refreshOrg();
+        }
+
+        function removeTeam(name) {
+            teams = teams.filter(t => t !== name);
+            saveData(); refreshOrg();
+        }
+
+        function refreshOrg() {
+            // Liste Squadre
+            const teamOptions = teams.map(t => `<option value="${t}">${t}</option>`).join('');
+            document.getElementById('teamAssign').innerHTML = `<option value="Svincolato">Svincolato</option>` + teamOptions;
+            document.getElementById('t1Add').innerHTML = teamOptions;
+            document.getElementById('t2Add').innerHTML = teamOptions;
+            
+            document.getElementById('teamsList').innerHTML = teams.map(t => `
+                <span class="bg-slate-900 px-3 py-1 rounded-full text-[10px] border border-slate-700 flex items-center gap-2">
+                    ${t} <i onclick="removeTeam('${t}')" class="fas fa-times text-red-500 cursor-pointer"></i>
+                </span>`).join('');
+
+            // Giocatori & Match
+            const pList = users.filter(u => u.role === 'partecipante');
+            document.getElementById('playerSelect').innerHTML = pList.map(p => `<option value="${p.username}">${p.username} [${p.team}]</option>`).join('');
+            document.getElementById('mvpSelect').innerHTML = `<option value="">MVP: Nessuno</option>` + pList.map(p => `<option value="${p.username}">${p.username}</option>`).join('');
+            document.getElementById('matchToUpdate').innerHTML = matches.filter(m => m.status === 'In Programma').map(m => `<option value="${m.id}">${m.team1} vs ${m.team2}</option>`).join('');
+        }
+
+        // AZIONI
+        function updateStat(type, val) {
+            const name = document.getElementById('playerSelect').value;
+            const u = users.find(u => u.username === name);
+            if(u) { u[type] = Math.max(0, u[type] + val); saveData(); refreshOrg(); }
+        }
+
+        function assignTeam() {
+            const name = document.getElementById('playerSelect').value;
+            const team = document.getElementById('teamAssign').value;
+            const u = users.find(u => u.username === name);
+            if(u) { u.team = team; saveData(); refreshOrg(); alert("Team assegnato!"); }
+        }
+
+        function saveMatch() {
+            const t1 = document.getElementById('t1Add').value;
+            const t2 = document.getElementById('t2Add').value;
+            const d = document.getElementById('matchDate').value;
+            const t = document.getElementById('matchTime').value;
+            if(t1 === t2 || !d) return alert("Controlla i dati!");
+            matches.push({id: Date.now(), team1: t1, team2: t2, date: d, time: t, score1: null, score2: null, status: 'In Programma', mvp: null});
+            saveData(); refreshOrg(); alert("Match creato!");
+        }
+
+        function setResult() {
+            const mid = document.getElementById('matchToUpdate').value;
+            const s1 = parseInt(document.getElementById('score1').value);
+            const s2 = parseInt(document.getElementById('score2').value);
+            const mvp = document.getElementById('mvpSelect').value;
+            if(!mid || isNaN(s1)) return alert("Dati mancanti!");
+
+            const m = matches.find(m => m.id == mid);
+            m.score1 = s1; m.score2 = s2; m.status = 'Terminata'; m.mvp = mvp;
+            if(mvp) { const u = users.find(u => u.username === mvp); if(u) u.mvps++; }
+            saveData(); refreshOrg(); alert("Risultato salvato!");
+        }
+
+        // USER VIEW
+        function showUserTab(tab) {
+            const container = document.getElementById('userContent');
+            ['tabMatches', 'tabTeamRank', 'tabPlayerRank'].forEach(id => document.getElementById(id).classList.remove('tab-active'));
+            document.getElementById('tab' + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.add('tab-active');
+
+            if(tab === 'matches') {
+                container.innerHTML = matches.map(m => `
+                    <div class="bg-slate-800 p-4 rounded-xl shadow-lg border border-slate-700">
+                        <div class="flex justify-between text-[10px] mb-2 opacity-50 font-bold uppercase"><span>${m.date}</span><span>${m.status}</span></div>
+                        <div class="flex justify-between items-center px-2">
+                            <span class="w-1/3 text-xs font-black uppercase">${m.team1}</span>
+                            <span class="text-2xl font-black">${m.score1 !== null ? m.score1+' : '+m.score2 : 'VS'}</span>
+                            <span class="w-1/3 text-xs font-black uppercase text-right">${m.team2}</span>
+                        </div>
+                        ${m.mvp ? `<div class="mt-2 text-center text-[10px] font-bold text-yellow-400">⭐ MVP: ${m.mvp}</div>` : ''}
+                    </div>`).join('');
+            } else if(tab === 'teamRank') {
+                const stats = teams.map(name => {
+                    let pg=0, v=0, p=0, s=0, pts=0;
+                    matches.filter(m => m.status === 'Terminata').forEach(m => {
+                        if(m.team1 === name || m.team2 === name) {
+                            pg++;
+                            const isT1 = m.team1 === name;
+                            const myG = isT1 ? m.score1 : m.score2;
+                            const oppG = isT1 ? m.score2 : m.score1;
+                            if(myG > oppG) { v++; pts+=3; }
+                            else if(myG < oppG) { s++; }
+                            else { p++; pts+=1; }
+                        }
+                    });
+                    return {name, pg, v, p, s, pts};
+                }).sort((a,b) => b.pts - a.pts);
+
+                container.innerHTML = `<div class="bg-slate-800 rounded-xl overflow-hidden">
+                    <table class="w-full text-left text-xs">
+                        <tr class="bg-slate-900 text-[9px] uppercase opacity-60"><th class="p-3">Team</th><th class="p-3">PG</th><th class="p-3">V</th><th class="p-3">P</th><th class="p-3 text-yellow-400">PT</th></tr>
+                        ${stats.map(s => `<tr><td class="p-3 font-bold uppercase">${s.name}</td><td class="p-3">${s.pg}</td><td class="p-3">${s.v}</td><td class="p-3">${s.p}</td><td class="p-3 font-black text-yellow-400">${s.pts}</td></tr>`).join('')}
+                    </table></div>`;
+            } else if(tab === 'playerRank') {
+                const sorted = [...users.filter(u => u.role === 'partecipante')].sort((a,b) => b.goals - a.goals);
+                container.innerHTML = `<div class="bg-slate-800 rounded-xl overflow-hidden">
+                    <table class="w-full text-left text-xs">
+                        <tr class="bg-slate-900 text-[9px] uppercase opacity-60"><th class="p-3">Player</th><th class="p-3 text-center">G</th><th class="p-3 text-center">⭐</th></tr>
+                        ${sorted.map(p => `<tr><td class="p-3 font-bold">${p.username}<br><span class="text-[8px] opacity-40 uppercase">${p.team}</span></td><td class="p-3 text-center text-green-400 font-bold">${p.goals}</td><td class="p-3 text-center text-yellow-500">${p.mvps}</td></tr>`).join('')}
+                    </table></div>`;
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem('roc_users', JSON.stringify(users));
+            localStorage.setItem('roc_matches', JSON.stringify(matches));
+            localStorage.setItem('roc_teams', JSON.stringify(teams));
+        }
+        document.getElementById('logoutBtn').onclick = () => location.reload();
+    </script>
+</body>
+</html>
